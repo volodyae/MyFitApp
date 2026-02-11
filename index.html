@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fitness Coach - Ваш Персональный Тренер</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Мобильное меню-оверлей -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <!-- Боковая навигация -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>Smart Fitness</span>
+            </div>
+            <button class="close-btn" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Главная</span>
+            </li>
+            <li class="nav-item" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Профиль</span>
+            </li>
+            <li class="nav-item" data-page="workout">
+                <i class="fas fa-running"></i>
+                <span>Тренировки</span>
+            </li>
+            <li class="nav-item" data-page="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Прогресс</span>
+            </li>
+            <li class="nav-item" data-page="nutrition">
+                <i class="fas fa-utensils"></i>
+                <span>Питание</span>
+            </li>
+            <li class="nav-item" data-page="shoulder">
+                <i class="fas fa-heartbeat"></i>
+                <span>Здоровье плеча</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="motivation-quote">
+                <i class="fas fa-quote-left"></i>
+                <p id="motivationText">Каждый день - это шанс стать лучше!</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <!-- Верхняя панель -->
+        <header class="top-bar">
+            <button class="menu-btn" id="menuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="top-bar-title">
+                <h1 id="pageTitle">Панель управления</h1>
+            </div>
+            <div class="top-bar-actions">
+                <button class="notification-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Уведомления -->
+        <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">
+                <h3>Уведомления</h3>
+                <button class="clear-notifications" id="clearNotifications">Очистить</button>
+            </div>
+            <div class="notification-list" id="notificationList">
+                <p class="no-notifications">Нет новых уведомлений</p>
+            </div>
+        </div>
+
+        <!-- Страница: Главная панель -->
+        <section class="page active" id="dashboardPage">
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h2>Привет, Чемпион! 💪</h2>
+                    <p>Сегодня <span id="currentDate"></span></p>
+                    <p class="welcome-message" id="welcomeMessage">Готов к новым достижениям?</p>
+                </div>
+                <div class="welcome-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-weight"></i>
+                        <div>
+                            <span class="stat-value" id="currentWeight">92.0</span>
+                            <span class="stat-label">кг</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-fire"></i>
+                        <div>
+                            <span class="stat-value" id="workoutStreak">0</span>
+                            <span class="stat-label">дней подряд</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Прогресс к цели -->
+                <div class="card progress-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullseye"></i> Прогресс к цели</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="goal-visual">
+                            <div class="goal-numbers">
+                                <div class="goal-current">
+                                    <span class="label">Текущий вес</span>
+                                    <span class="value" id="dashCurrentWeight">92 кг</span>
+                                </div>
+                                <div class="goal-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+                                <div class="goal-target">
+                                    <span class="label">Цель</span>
+                                    <span class="value">75 кг</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="goalProgress" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-info">
+                                <span id="lostWeight">0 кг потеряно</span>
+                                <span id="remainingWeight">17 кг осталось</span>
+                            </div>
+                        </div>
+                        <div class="quick-add">
+                            <input type="number" id="quickWeightInput" placeholder="Вес сегодня (кг)" step="0.1">
+                            <button class="btn-primary" id="quickWeightBtn">
+                                <i class="fas fa-plus"></i> Записать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- График веса -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Динамика веса</h3>
+                        <select id="chartPeriod" class="chart-period-select">
+                            <option value="7">7 дней</option>
+                            <option value="14">14 дней</option>
+                            <option value="30" selected>30 дней</option>
+                            <option value="all">Все время</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Сегодняшняя тренировка -->
+                <div class="card today-workout-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-day"></i> Тренировка сегодня</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="todayWorkoutContent">
+                            <div class="workout-day-badge" id="todayWorkoutBadge">День отдыха</div>
+                            <p class="workout-description" id="todayWorkoutDescription">Сегодня отдых - восстановление так же важно, как и тренировка!</p>
+                            <button class="btn-primary btn-large" id="startWorkoutBtn" style="display: none;">
+                                <i class="fas fa-play"></i> Начать тренировку
+                            </button>
+                            <button class="btn-success btn-large" id="completeWorkoutBtn" style="display: none;">
+                                <i class="fas fa-check"></i> Отметить выполненной
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Достижения -->
+                <div class="card achievements-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-trophy"></i> Достижения</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="achievements-grid" id="achievementsGrid">
+                            <!-- Достижения будут добавлены через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Быстрая статистика -->
+                <div class="card quick-stats-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tachometer-alt"></i> Статистика</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-stats-grid">
+                            <div class="quick-stat">
+                                <i class="fas fa-dumbbell"></i>
+                                <div>
+                                    <span class="stat-number" id="totalWorkouts">0</span>
+                                    <span class="stat-text">Тренировок</span>
+                                </div>
+                            </div>
+                            <div class="quick-stat">
+                                <i class="fas fa-tint"></i>
+                                <div>
+                                    <span class="stat-number" id="todayWater">0</span>
+                                    <span class="stat-text">Стаканов воды</span>
+                                </div>
+                            </div>
+                            <div class="quick-stat">
+                                <i class="fas fa-flame"></i>
+                                <div>
+                                    <span class="stat-number" id="todayCalories">0</span>
+                                    <span class="stat-text">ккал съедено</span>
+                                </div>
+                            </div>
+                            <div class="quick-stat">
+                                <i class="fas fa-bed"></i>
+                                <div>
+                                    <span class="stat-number" id="todaySleep">0</span>
+                                    <span class="stat-text">часов сна</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Страница: Профиль -->
+        <section class="page" id="profilePage">
+            <div class="profile-grid">
+                <div class="card profile-info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-circle"></i> Мой профиль</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-details">
+                            <div class="detail-row">
+                                <span class="label">Пол:</span>
+                                <span class="value">Мужской</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Рост:</span>
+                                <span class="value">175 см</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Текущий вес:</span>
+                                <span class="value" id="profileCurrentWeight">92 кг</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Целевой вес:</span>
+                                <span class="value">75 кг</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Уровень:</span>
+                                <span class="value">Средний</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Цель:</span>
+                                <span class="value">Снижение веса</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bmi-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-heartbeat"></i> Индекс массы тела (BMI)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="bmi-display">
+                            <div class="bmi-value-display">
+                                <span class="bmi-number" id="currentBMI">30.0</span>
+                                <span class="bmi-status" id="bmiStatus">Избыточный вес</span>
+                            </div>
+                            <div class="bmi-scale">
+                                <div class="bmi-scale-bar">
+                                    <div class="bmi-marker" id="bmiMarker" style="left: 75%"></div>
+                                </div>
+                                <div class="bmi-scale-labels">
+                                    <span>18.5</span>
+                                    <span>25</span>
+                                    <span>30</span>
+                                    <span>35</span>
+                                </div>
+                                <div class="bmi-scale-zones">
+                                    <span class="zone-label">Недостаток</span>
+                                    <span class="zone-label">Норма</span>
+                                    <span class="zone-label">Избыток</span>
+                                    <span class="zone-label">Ожирение</span>
+                                </div>
+                            </div>
+                            <div class="bmi-target">
+                                <i class="fas fa-bullseye"></i>
+                                <span>Целевой BMI: <strong>24.5</strong> (Норма)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card calories-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calculator"></i> Калорийность и БЖУ</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="calories-info">
+                            <div class="calorie-block main-calorie">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <span class="calorie-number">1900</span>
+                                    <span class="calorie-label">ккал/день</span>
+                                    <span class="calorie-note">Целевое потребление</span>
+                                </div>
+                            </div>
+                            <div class="calorie-explanation">
+                                <p><i class="fas fa-info-circle"></i> TDEE (поддержка): ~2400 ккал</p>
+                                <p><i class="fas fa-minus-circle"></i> Дефицит для похудения: -500 ккал</p>
+                            </div>
+                            <div class="macros-grid">
+                                <div class="macro-item protein">
+                                    <div class="macro-icon">
+                                        <i class="fas fa-drumstick-bite"></i>
+                                    </div>
+                                    <div class="macro-info">
+                                        <span class="macro-value">184г</span>
+                                        <span class="macro-name">Белки</span>
+                                        <span class="macro-note">2г × 92кг</span>
+                                    </div>
+                                </div>
+                                <div class="macro-item fats">
+                                    <div class="macro-icon">
+                                        <i class="fas fa-cheese"></i>
+                                    </div>
+                                    <div class="macro-info">
+                                        <span class="macro-value">74г</span>
+                                        <span class="macro-name">Жиры</span>
+                                        <span class="macro-note">0.8г × 92кг</span>
+                                    </div>
+                                </div>
+                                <div class="macro-item carbs">
+                                    <div class="macro-icon">
+                                        <i class="fas fa-bread-slice"></i>
+                                    </div>
+                                    <div class="macro-info">
+                                        <span class="macro-value">195г</span>
+                                        <span class="macro-name">Углеводы</span>
+                                        <span class="macro-note">Остальное</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card health-notes-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-notes-medical"></i> Заметки о здоровье</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="health-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Проблема с плечевым суставом</strong>
+                                <p>Боль при жимах над головой. Все упражнения в программе адаптированы для безопасности плеча.</p>
+                            </div>
+                        </div>
+                        <div class="health-info">
+                            <div class="info-item">
+                                <i class="fas fa-chair"></i>
+                                <span>Сидячая работа - компенсируем активностью</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-moon"></i>
+                                <span>Сон: 7-8 часов (норма)</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Предпочтительное время: Вечер</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Страница: Тренировки -->
+        <section class="page" id="workoutPage">
+            <div class="workout-header">
+                <h2>Программа тренировок: 4-дневный сплит</h2>
+                <p class="workout-subtitle">Комбинация силовых и кардио для максимального жиросжигания</p>
+            </div>
+
+            <div class="workout-plan" id="workoutPlan">
+                <!-- Тренировки будут добавлены через JS -->
+            </div>
+        </section>
+
+        <!-- Страница: Прогресс -->
+        <section class="page" id="progressPage">
+            <div class="progress-grid">
+                <div class="card weight-tracking-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-weight"></i> Трекинг веса</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="weight-input-group">
+                            <div class="input-row">
+                                <label for="weightDate">Дата:</label>
+                                <input type="date" id="weightDate">
+                            </div>
+                            <div class="input-row">
+                                <label for="weightValue">Вес (кг):</label>
+                                <input type="number" id="weightValue" step="0.1" placeholder="92.0">
+                            </div>
+                            <button class="btn-primary" id="addWeightBtn">
+                                <i class="fas fa-plus"></i> Добавить запись
+                            </button>
+                        </div>
+                        <div class="weight-history" id="weightHistory">
+                            <h4>История взвешиваний:</h4>
+                            <div class="weight-list" id="weightList">
+                                <p class="no-data">Нет записей</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card daily-tracking-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Дневной трекинг</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="tracking-form">
+                            <div class="form-group">
+                                <label><i class="fas fa-tint"></i> Вода (стаканов):</label>
+                                <div class="water-tracker">
+                                    <button class="water-btn" id="waterMinus">-</button>
+                                    <span class="water-count" id="waterCount">0</span>
+                                    <button class="water-btn" id="waterPlus">+</button>
+                                    <span class="water-goal">/10</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="caloriesInput"><i class="fas fa-utensils"></i> Калории:</label>
+                                <input type="number" id="caloriesInput" placeholder="0">
+                                <span class="target-info">Цель: 1900 ккал</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="sleepInput"><i class="fas fa-bed"></i> Сон (часов):</label>
+                                <input type="number" id="sleepInput" step="0.5" placeholder="7-8">
+                            </div>
+                            <div class="form-group">
+                                <label for="notesInput"><i class="fas fa-comment"></i> Заметки о самочувствии:</label>
+                                <textarea id="notesInput" rows="3" placeholder="Как вы себя чувствуете?"></textarea>
+                            </div>
+                            <button class="btn-primary btn-large" id="saveDailyDataBtn">
+                                <i class="fas fa-save"></i> Сохранить данные
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card workout-history-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> История тренировок</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="workout-stats">
+                            <div class="stat-box">
+                                <span class="stat-value" id="totalWorkoutsCount">0</span>
+                                <span class="stat-label">Всего тренировок</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="thisWeekWorkouts">0</span>
+                                <span class="stat-label">На этой неделе</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="thisMonthWorkouts">0</span>
+                                <span class="stat-label">В этом месяце</span>
+                            </div>
+                        </div>
+                        <div class="workout-calendar" id="workoutCalendar">
+                            <!-- Календарь будет добавлен через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Аналитика</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="analytics-grid">
+                            <div class="analytic-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <span class="analytic-label">Средняя потеря в неделю:</span>
+                                    <span class="analytic-value" id="avgWeeklyLoss">0 кг</span>
+                                </div>
+                            </div>
+                            <div class="analytic-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <div>
+                                    <span class="analytic-label">Прогноз достижения цели:</span>
+                                    <span class="analytic-value" id="goalForecast">-</span>
+                                </div>
+                            </div>
+                            <div class="analytic-item">
+                                <i class="fas fa-utensils"></i>
+                                <div>
+                                    <span class="analytic-label">Средние калории/день:</span>
+                                    <span class="analytic-value" id="avgCalories">0 ккал</span>
+                                </div>
+                            </div>
+                            <div class="analytic-item">
+                                <i class="fas fa-percentage"></i>
+                                <div>
+                                    <span class="analytic-label">Выполнено тренировок:</span>
+                                    <span class="analytic-value" id="workoutCompletion">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Страница: Питание -->
+        <section class="page" id="nutritionPage">
+            <div class="nutrition-grid">
+                <div class="card nutrition-targets-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullseye"></i> Целевые показатели</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="nutrition-targets">
+                            <div class="target-item large">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <span class="target-value">1900 ккал</span>
+                                    <span class="target-label">Дневная норма</span>
+                                    <span class="target-note">Дефицит 500 ккал от TDEE (2400)</span>
+                                </div>
+                            </div>
+                            <div class="macros-targets">
+                                <div class="macro-target">
+                                    <span class="macro-circle protein-circle">Б</span>
+                                    <span class="macro-amount">184г</span>
+                                    <span class="macro-label">Белки</span>
+                                </div>
+                                <div class="macro-target">
+                                    <span class="macro-circle fats-circle">Ж</span>
+                                    <span class="macro-amount">74г</span>
+                                    <span class="macro-label">Жиры</span>
+                                </div>
+                                <div class="macro-target">
+                                    <span class="macro-circle carbs-circle">У</span>
+                                    <span class="macro-amount">195г</span>
+                                    <span class="macro-label">Углеводы</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card nutrition-tips-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Рекомендации по питанию</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="tips-list">
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>4-5 приемов пищи</strong> в день для поддержания метаболизма</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>Завтрак обязателен</strong> - запускает обмен веществ</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>Белок в каждом приеме</strong> пищи для сохранения мышц</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>Больше овощей</strong> и клетчатки для насыщения</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>3-3.5 литра воды</strong> в день обязательно</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>Читмил 1 раз в неделю</strong> - контролируемый "обман"</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card meal-plan-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Примерный план питания</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="meal-plan">
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-sun"></i>
+                                    <span>Завтрак (7:00-9:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Омлет из 3 яиц</strong> + овсянка 60г + банан</p>
+                                    <span class="meal-macros">~450 ккал | Б: 30г, Ж: 15г, У: 45г</span>
+                                </div>
+                            </div>
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-cookie-bite"></i>
+                                    <span>Перекус (11:00-12:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Творог 5%</strong> 150г + горсть орехов (30г)</p>
+                                    <span class="meal-macros">~350 ккал | Б: 25г, Ж: 20г, У: 10г</span>
+                                </div>
+                            </div>
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-utensils"></i>
+                                    <span>Обед (14:00-15:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Куриная грудка</strong> 200г + гречка 100г + салат овощной</p>
+                                    <span class="meal-macros">~550 ккал | Б: 55г, Ж: 10г, У: 60г</span>
+                                </div>
+                            </div>
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-apple-alt"></i>
+                                    <span>Перекус (17:00-18:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Протеиновый коктейль</strong> + фрукт (яблоко/груша)</p>
+                                    <span class="meal-macros">~250 ккал | Б: 30г, Ж: 3г, У: 25г</span>
+                                </div>
+                            </div>
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-moon"></i>
+                                    <span>Ужин (19:00-20:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Рыба</strong> (лосось/треска) 200г + овощи на пару + зелень</p>
+                                    <span class="meal-macros">~350 ккал | Б: 40г, Ж: 15г, У: 15г</span>
+                                </div>
+                            </div>
+                            <div class="meal-block">
+                                <div class="meal-time">
+                                    <i class="fas fa-bed"></i>
+                                    <span>Перед сном (22:00)</span>
+                                </div>
+                                <div class="meal-content">
+                                    <p><strong>Казеиновый протеин</strong> или творог 100г</p>
+                                    <span class="meal-macros">~150 ккал | Б: 25г, Ж: 2г, У: 5г</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meal-total">
+                            <strong>Итого:</strong> ~2100 ккал | Б: 205г, Ж: 65г, У: 160г
+                            <p class="meal-note"><i class="fas fa-info-circle"></i> Корректируйте порции для достижения 1900 ккал</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card food-tips-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-heart"></i> Полезные продукты</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="food-categories">
+                            <div class="food-category">
+                                <h4><i class="fas fa-drumstick-bite"></i> Белки:</h4>
+                                <ul>
+                                    <li>Куриная грудка, индейка</li>
+                                    <li>Рыба (лосось, тунец, треска)</li>
+                                    <li>Яйца</li>
+                                    <li>Творог, греческий йогурт</li>
+                                    <li>Протеиновые коктейли</li>
+                                </ul>
+                            </div>
+                            <div class="food-category">
+                                <h4><i class="fas fa-bread-slice"></i> Углеводы:</h4>
+                                <ul>
+                                    <li>Гречка, овсянка, киноа</li>
+                                    <li>Бурый рис</li>
+                                    <li>Сладкий картофель</li>
+                                    <li>Цельнозерновой хлеб</li>
+                                    <li>Фрукты (яблоки, груши, ягоды)</li>
+                                </ul>
+                            </div>
+                            <div class="food-category">
+                                <h4><i class="fas fa-cheese"></i> Жиры:</h4>
+                                <ul>
+                                    <li>Орехи (миндаль, грецкие)</li>
+                                    <li>Авокадо</li>
+                                    <li>Оливковое масло</li>
+                                    <li>Рыбий жир / Омега-3</li>
+                                    <li>Семена (чиа, льняное)</li>
+                                </ul>
+                            </div>
+                            <div class="food-category">
+                                <h4><i class="fas fa-leaf"></i> Овощи:</h4>
+                                <ul>
+                                    <li>Брокколи, цветная капуста</li>
+                                    <li>Шпинат, листовая зелень</li>
+                                    <li>Огурцы, помидоры</li>
+                                    <li>Перец, кабачки</li>
+                                    <li>Морковь, свекла</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Страница: Здоровье плеча -->
+        <section class="page" id="shoulderPage">
+            <div class="shoulder-grid">
+                <div class="card shoulder-info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> О вашей травме</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="shoulder-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <h4>Проблема с плечевым суставом</h4>
+                                <p>У вас боль в плече при жимах над головой. Все упражнения в вашей программе адаптированы для минимизации нагрузки на проблемную зону.</p>
+                            </div>
+                        </div>
+                        <div class="shoulder-adaptations">
+                            <h4>Адаптации в программе:</h4>
+                            <ul>
+                                <li><i class="fas fa-times-circle"></i> <strong>Исключено:</strong> Жим штанги/гантелей над головой, армейский жим</li>
+                                <li><i class="fas fa-check-circle"></i> <strong>Заменено на:</strong> Жим в тренажере, боковые подъемы, тяги к лицу</li>
+                                <li><i class="fas fa-shield-alt"></i> <strong>Акцент:</strong> Фиксированные траектории, контролируемые движения</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card rehab-exercises-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-dumbbell"></i> Реабилитационные упражнения</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="rehab-intro">Выполняйте эти упражнения ежедневно (или 5-6 раз в неделю) для восстановления и укрепления плечевого сустава:</p>
+                        <div class="rehab-exercises">
+                            <div class="rehab-exercise">
+                                <div class="rehab-number">1</div>
+                                <div class="rehab-content">
+                                    <h4>Вращения плечами</h4>
+                                    <p>Круговые движения плечами вперед и назад без веса. По 10-15 повторений в каждую сторону.</p>
+                                    <span class="rehab-sets">2-3 подхода | Каждый день</span>
+                                </div>
+                            </div>
+                            <div class="rehab-exercise">
+                                <div class="rehab-number">2</div>
+                                <div class="rehab-content">
+                                    <h4>Растяжка ротаторной манжеты</h4>
+                                    <p>Рука перед грудью, другой рукой мягко тянем локоть. Держать 20-30 секунд каждую сторону.</p>
+                                    <span class="rehab-sets">3-4 подхода | 2 раза в день</span>
+                                </div>
+                            </div>
+                            <div class="rehab-exercise">
+                                <div class="rehab-number">3</div>
+                                <div class="rehab-content">
+                                    <h4>Внешние вращения с резинкой</h4>
+                                    <p>Локоть прижат к боку, вращение предплечья наружу с легкой резинкой. 15-20 повторений.</p>
+                                    <span class="rehab-sets">3 подхода | 5-6 раз в неделю</span>
+                                </div>
+                            </div>
+                            <div class="rehab-exercise">
+                                <div class="rehab-number">4</div>
+                                <div class="rehab-content">
+                                    <h4>Face Pulls (тяги к лицу)</h4>
+                                    <p>С легким весом на блоке. Отличное упражнение для здоровья плеч! 15-20 повторений.</p>
+                                    <span class="rehab-sets">3-4 подхода | 3 раза в неделю</span>
+                                </div>
+                            </div>
+                            <div class="rehab-exercise">
+                                <div class="rehab-number">5</div>
+                                <div class="rehab-content">
+                                    <h4>Маятник</h4>
+                                    <p>Наклон вперед, свободное покачивание руки в разные стороны для расслабления. 1-2 минуты.</p>
+                                    <span class="rehab-sets">2-3 раза | Каждый день</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card massage-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-hand-sparkles"></i> Перкуссионный массажер</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="massage-tips">
+                            <h4>Как использовать ваш массажер:</h4>
+                            <div class="massage-tip">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Перед тренировкой:</strong>
+                                    <p>1-2 минуты на дельты и верх спины для разогрева. Низкая скорость.</p>
+                                </div>
+                            </div>
+                            <div class="massage-tip">
+                                <i class="fas fa-spa"></i>
+                                <div>
+                                    <strong>После тренировки:</strong>
+                                    <p>3-5 минут на плечи, трапеции и верх груди для восстановления. Средняя скорость.</p>
+                                </div>
+                            </div>
+                            <div class="massage-tip">
+                                <i class="fas fa-moon"></i>
+                                <div>
+                                    <strong>Вечером перед сном:</strong>
+                                    <p>5-7 минут на проблемную зону для снятия напряжения. Низкая скорость.</p>
+                                </div>
+                            </div>
+                            <div class="massage-warning">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <strong>Важно:</strong> Не массируйте непосредственно сустав! Работайте с мышцами вокруг плеча.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card warning-signs-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-ambulance"></i> Когда обратиться к врачу</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="warning-signs">
+                            <h4>Красные флаги - немедленно к ортопеду:</h4>
+                            <div class="warning-item critical">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Острая боль, которая не проходит несколько дней</span>
+                            </div>
+                            <div class="warning-item critical">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Невозможность поднять руку или ограничение движения</span>
+                            </div>
+                            <div class="warning-item critical">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Отек, покраснение или повышение температуры в области сустава</span>
+                            </div>
+                            <div class="warning-item critical">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Боль ночью, которая мешает спать</span>
+                            </div>
+                            <div class="warning-item critical">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Хруст, щелчки или "заклинивание" сустава</span>
+                            </div>
+                        </div>
+                        <div class="doctor-recommendation">
+                            <i class="fas fa-user-md"></i>
+                            <div>
+                                <strong>Рекомендация:</strong>
+                                <p>Даже если симптомы терпимые, желательно пройти обследование у ортопеда или спортивного врача для точной диагностики и плана лечения.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card progression-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Прогрессия нагрузки</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="progression-phases">
+                            <h4>Безопасное увеличение нагрузки на плечо:</h4>
+                            <div class="phase">
+                                <span class="phase-badge phase-1">Фаза 1: Недели 1-4</span>
+                                <ul>
+                                    <li>Только реабилитационные упражнения</li>
+                                    <li>Жим в тренажере с минимальным весом</li>
+                                    <li>Боковые подъемы не выше параллели</li>
+                                    <li>Фокус на технике и контроле</li>
+                                </ul>
+                            </div>
+                            <div class="phase">
+                                <span class="phase-badge phase-2">Фаза 2: Недели 5-8</span>
+                                <ul>
+                                    <li>Постепенное увеличение веса на 2.5-5 кг</li>
+                                    <li>Добавление передних подъемов</li>
+                                    <li>Больше объема на задние дельты</li>
+                                    <li>Мониторинг болевых ощущений</li>
+                                </ul>
+                            </div>
+                            <div class="phase">
+                                <span class="phase-badge phase-3">Фаза 3: Недели 9-12</span>
+                                <ul>
+                                    <li>Можно пробовать легкий жим гантелей сидя (не над головой!)</li>
+                                    <li>Увеличение интенсивности</li>
+                                    <li>Полный диапазон упражнений</li>
+                                    <li>При отсутствии боли - продолжение прогресса</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальное окно упражнения -->
+    <div class="modal" id="exerciseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalExerciseName"></h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalExerciseContent">
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
